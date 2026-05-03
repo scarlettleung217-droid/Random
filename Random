@@ -1,0 +1,28 @@
+import random
+import string
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import letter
+
+def generate_gibberish(word_count=800):
+    return ' '.join(''.join(random.choices(string.ascii_lowercase, k=random.randint(3, 10))) for _ in range(word_count))
+
+for i in range(1, 6):
+    file_name = f"scribd_dummy_{i}.pdf"
+    c = canvas.Canvas(file_name, pagesize=letter)
+    text_object = c.beginText(50, 750)
+    text_object.setFont("Helvetica", 10)
+    
+    # Wrap text and handle page breaks
+    gibberish = generate_gibberish()
+    lines = [gibberish[j:j+90] for j in range(0, len(gibberish), 90)]
+    for line in lines:
+        if text_object.getY() < 50:
+            c.drawText(text_object)
+            c.showPage()
+            text_object = c.beginText(50, 750)
+            text_object.setFont("Helvetica", 10)
+        text_object.textLine(line)
+        
+    c.drawText(text_object)
+    c.save()
+    print(f"Created: {file_name}")
